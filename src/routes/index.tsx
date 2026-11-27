@@ -122,13 +122,18 @@ export function Landing() {
   const transfersEnabled = isEnabled("transfers");
   const topupsEnabled = isEnabled("topups");
 
-  const [activeTab, setActiveTab] = useState("envios");
-  const effectiveTab = activeTab;
+  const [activeTab, setActiveTab] = useState(() => (transfersEnabled ? "envios" : "recargas"));
+  const effectiveTab =
+    transfersEnabled && !topupsEnabled
+      ? "envios"
+      : !transfersEnabled && topupsEnabled
+        ? "recargas"
+        : activeTab;
 
   useEffect(() => {
-    if (!transfersEnabled && topupsEnabled && activeTab === "envios") {
+    if (!transfersEnabled && topupsEnabled && activeTab !== "recargas") {
       setActiveTab("recargas");
-    } else if (transfersEnabled && !topupsEnabled && activeTab === "recargas") {
+    } else if (transfersEnabled && !topupsEnabled && activeTab !== "envios") {
       setActiveTab("envios");
     }
   }, [transfersEnabled, topupsEnabled, activeTab]);
@@ -252,15 +257,7 @@ export function Landing() {
               {t("landing.subtitle")}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              {activeTab === "envios" && !transfersEnabled ? (
-                <Button
-                  size="lg"
-                  disabled
-                  className="gap-2 bg-primary-foreground/30 text-primary-foreground/70 cursor-not-allowed font-semibold"
-                >
-                  {t("services.disabled_btn")}
-                </Button>
-              ) : activeTab === "recargas" && !topupsEnabled ? (
+              {!transfersEnabled && !topupsEnabled ? (
                 <Button
                   size="lg"
                   disabled
@@ -275,7 +272,7 @@ export function Landing() {
                   className="gap-2 bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold"
                 >
                   <Link to="/auth" search={{ modo: "registro" }}>
-                    {activeTab === "recargas" ? t("topup.send_recharge") : t("landing.cta")}{" "}
+                    {effectiveTab === "recargas" ? t("topup.send_recharge") : t("landing.cta")}{" "}
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -311,54 +308,46 @@ export function Landing() {
             <div className="absolute -inset-4 rounded-[2rem] bg-accent/15 blur-2xl" aria-hidden />
             <Card className="relative mx-auto w-full border-white/10 shadow-lift bg-card/95 backdrop-blur-xl">
               <CardContent className="space-y-4 p-5 sm:p-6">
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 rounded-xl bg-secondary/80 p-1 mb-4">
-                    <TabsTrigger
-                      value="envios"
-                      className="gap-2 rounded-lg py-2 font-semibold text-xs sm:text-sm data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-soft"
-                    >
-                      <Send className="size-4 text-accent" />
-                      <span>{t("nav.send")}</span>
-                      {!transfersEnabled && (
-                        <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-400 text-[10px] px-1.5 py-0 leading-none">
-                          {t("services.disabled_badge")}
-                        </Badge>
-                      )}
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="recargas"
-                      className="gap-2 rounded-lg py-2 font-semibold text-xs sm:text-sm data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-soft"
-                    >
-                      <Smartphone className="size-4 text-accent" />
-                      <span>{t("nav.topups")}</span>
-                      {!topupsEnabled && (
-                        <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-400 text-[10px] px-1.5 py-0 leading-none">
-                          {t("services.disabled_badge")}
-                        </Badge>
-                      )}
-                    </TabsTrigger>
-                  </TabsList>
+                {!transfersEnabled && !topupsEnabled ? (
+                  <div className="space-y-4 py-8 text-center animate-in fade-in duration-200">
+                    <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-500/15 text-amber-500">
+                      <AlertTriangle className="size-7" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
+                        {t("services.disabled_badge")}
+                      </h3>
+                      <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
+                        {getMessage("transfers") || getMessage("topups") || t("services.disabled_alert")}
+                      </p>
+                    </div>
+                    <Button disabled className="w-full bg-muted text-muted-foreground cursor-not-allowed">
+                      {t("services.disabled_btn")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Tabs value={effectiveTab} onValueChange={setActiveTab} className="w-full">
+                    {transfersEnabled && topupsEnabled && (
+                      <TabsList className="grid w-full grid-cols-2 rounded-xl bg-secondary/80 p-1 mb-4">
+                        <TabsTrigger
+                          value="envios"
+                          className="gap-2 rounded-lg py-2 font-semibold text-xs sm:text-sm data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-soft"
+                        >
+                          <Send className="size-4 text-accent" />
+                          <span>{t("nav.send")}</span>
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="recargas"
+                          className="gap-2 rounded-lg py-2 font-semibold text-xs sm:text-sm data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-soft"
+                        >
+                          <Smartphone className="size-4 text-accent" />
+                          <span>{t("nav.topups")}</span>
+                        </TabsTrigger>
+                      </TabsList>
+                    )}
 
-                  <TabsContent value="envios" className="space-y-4 mt-0">
-                    {!transfersEnabled ? (
-                      <div className="space-y-4 py-8 text-center animate-in fade-in duration-200">
-                        <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-500/15 text-amber-500">
-                          <AlertTriangle className="size-7" />
-                        </div>
-                        <div className="space-y-2">
-                          <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
-                            {t("services.disabled_badge")}
-                          </h3>
-                          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-                            {getMessage("transfers") || t("services.disabled_alert")}
-                          </p>
-                        </div>
-                        <Button disabled className="w-full bg-muted text-muted-foreground cursor-not-allowed">
-                          {t("services.disabled_btn")}
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
+                    {transfersEnabled && (
+                      <TabsContent value="envios" className="space-y-4 mt-0">
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
                             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -436,30 +425,11 @@ export function Landing() {
                             {money(q.receives, receiveCurrency)}
                           </p>
                         </div>
-                      </>
+                      </TabsContent>
                     )}
-                  </TabsContent>
 
-                  <TabsContent value="recargas" className="space-y-4 mt-0">
-                    {!topupsEnabled ? (
-                      <div className="space-y-4 py-8 text-center animate-in fade-in duration-200">
-                        <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-500/15 text-amber-500">
-                          <AlertTriangle className="size-7" />
-                        </div>
-                        <div className="space-y-2">
-                          <h3 className="font-display text-xl font-bold tracking-tight text-foreground">
-                            {t("services.disabled_badge")}
-                          </h3>
-                          <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-                            {getMessage("topups") || t("services.disabled_alert")}
-                          </p>
-                        </div>
-                        <Button disabled className="w-full bg-muted text-muted-foreground cursor-not-allowed">
-                          {t("services.disabled_btn")}
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
+                    {topupsEnabled && (
+                      <TabsContent value="recargas" className="space-y-4 mt-0">
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-1.5">
                             <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -565,10 +535,10 @@ export function Landing() {
                             {money(topupReceived, topupDestCurrency)}
                           </p>
                         </div>
-                      </>
+                      </TabsContent>
                     )}
-                  </TabsContent>
                   </Tabs>
+                )}
               </CardContent>
             </Card>
           </div>
