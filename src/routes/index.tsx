@@ -21,7 +21,6 @@ import { useCountries, useRate, useTopupRate, fallbackRate } from "@/hooks/useCo
 import { TOPUP_COUNTRIES, findTopupCountry } from "@/lib/topup-operators";
 import { useI18n } from "@/lib/i18n";
 import { useServicesConfig } from "@/hooks/useServicesConfig";
-import { useBrand } from "@/hooks/useBrand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { InstallAppCard } from "@/components/InstallAppCard";
 import { AdBanner } from "@/components/AdBanner";
@@ -119,7 +118,6 @@ export const Route = createFileRoute("/")({
 
 export function Landing() {
   const { t } = useI18n();
-  const { currentBrand, logoSrc, isCustomBrand } = useBrand();
   const { isEnabled, getMessage } = useServicesConfig();
   const transfersEnabled = isEnabled("transfers");
   const topupsEnabled = isEnabled("topups");
@@ -162,10 +160,7 @@ export function Landing() {
   };
   const effectiveCfg = cfg && Number(cfg.rate) > 0 ? cfg : fbRate;
 
-  const q = quote(Number(amount), effectiveCfg, {
-    percent: currentBrand.settings?.feeMarkupPercent,
-    fixed: currentBrand.settings?.feeMarkupFixed,
-  });
+  const q = quote(Number(amount), effectiveCfg);
 
   // Recargas
   const topupOriginCountry = origins.find((c) => c.code === topupOrigin);
@@ -214,13 +209,13 @@ export function Landing() {
           <Link
             to="/"
             className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-90 sm:gap-2.5"
-            aria-label={currentBrand.name}
+            aria-label="Lajan Rapid"
           >
             <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-logo-surface p-1 shadow-soft">
-              <img src={logoSrc} alt={currentBrand.name} className="h-full w-full object-contain" />
+              <img src={logoAsset} alt="Lajan Rapid" className="h-full w-full object-contain" />
             </span>
             <span className="truncate font-display text-base font-semibold tracking-tight sm:text-lg">
-              {currentBrand.name}
+              Lajan Rapid
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -251,14 +246,10 @@ export function Landing() {
               <TrendingUp className="size-3.5" /> {t("landing.badge")}
             </span>
             <h1 className="font-display text-3xl font-bold leading-[1.08] sm:text-4xl lg:text-[3rem]">
-              {isCustomBrand && currentBrand.content.slogan
-                ? currentBrand.content.slogan
-                : t("landing.title")}
+              {t("landing.title")}
             </h1>
             <p className="max-w-lg text-base text-foreground/75 sm:text-lg leading-relaxed">
-              {isCustomBrand && currentBrand.content.tagline
-                ? currentBrand.content.tagline
-                : t("landing.subtitle")}
+              {t("landing.subtitle")}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               {activeTab === "envios" && !transfersEnabled ? (
@@ -609,20 +600,7 @@ export function Landing() {
       </section>
 
       <footer className="border-t py-8 text-center text-sm text-muted-foreground space-y-3">
-        {isCustomBrand && (
-          <div className="pb-1">
-            <a
-              href="https://lajanrapid.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border/60 bg-card px-4 py-1.5 text-xs text-muted-foreground transition hover:border-primary/50 hover:text-foreground shadow-sm"
-            >
-              <span>Creado por</span>
-              <strong className="font-semibold text-primary underline underline-offset-2">lajanrapid.app</strong>
-            </a>
-          </div>
-        )}
-        <p>{isCustomBrand ? `© ${new Date().getFullYear()} ${currentBrand.name}. Operado con la infraestructura de Lajan Rapid.` : t("landing.footer")}</p>
+        <p>{t("landing.footer")}</p>
         <p className="mt-2">
           <Link to="/privacidad" className="underline hover:text-foreground">
             Política de Privacidad

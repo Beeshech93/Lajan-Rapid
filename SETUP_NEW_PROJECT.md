@@ -181,3 +181,4 @@ El proyecto genera los artefactos listos en `.output/` y `dist/`.
 ├── .env.example            # Plantilla de variables de entorno
 └── package.json            # Scripts y dependencias del proyecto
 ```
+

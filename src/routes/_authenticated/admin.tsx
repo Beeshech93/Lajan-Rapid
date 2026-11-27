@@ -39,7 +39,6 @@ import { AdBannerPanel } from "@/components/admin/AdBannerPanel";
 import { ServicesPanel } from "@/components/admin/ServicesPanel";
 import { KycPanel } from "@/components/admin/KycPanel";
 import { TopupsPanel } from "@/components/admin/TopupsPanel";
-import { WhiteLabelPanel } from "@/components/admin/WhiteLabelPanel";
 import { MigrationAnalysisPanel } from "@/components/admin/MigrationAnalysisPanel";
 import { adminCancelTransfer, adminSetTransferStatus } from "@/lib/transfers.functions";
 import {
@@ -124,7 +123,6 @@ function Admin() {
     { id: "recargas", label: "Recargas", panel: <TopupsPanel /> },
     { id: "usuarios", label: "Usuarios", panel: <UsersPanel /> },
     { id: "tarifas", label: "Tarifas", panel: <RatesPanel /> },
-    { id: "whitelabel", label: "White Label", panel: <WhiteLabelPanel /> },
     { id: "migracion", label: "Migración IA", panel: <MigrationAnalysisPanel /> },
   ];
 
@@ -450,11 +448,6 @@ function UsersPanel() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {isAdmin && (
                     <>
-                      {adminPerms?.tenantName && (
-                        <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30 gap-1 text-xs font-semibold">
-                          🏢 {adminPerms.tenantName}
-                        </Badge>
-                      )}
                       {isSuper ? (
                         <Badge className="bg-amber-500/15 text-amber-500 border-amber-500/30 gap-1 text-xs">
                           <Shield className="size-3" /> Super Admin
